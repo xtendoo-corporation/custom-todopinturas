@@ -126,13 +126,15 @@ class TestSupplierReceipts(SupplierReceiptsCase):
     def test_unknown_barcode_is_rejected(self):
         self.assertFalse(self._scan(self.s1, "NOEXISTE")["success"])
 
-    def test_excess_asks_for_confirmation(self):
+    def test_scanning_beyond_the_demand_is_allowed_and_raises_it(self):
         for _i in range(3):
             self._scan(self.s1, "SRP0002")  # demanda 3
         result = self._scan(self.s1, "SRP0002")
-        self.assertEqual(result.get("type"), "excess_confirmation")
-        forced = self._scan(self.s1, "SRP0002", force=True)
-        self.assertTrue(forced["success"], forced)
+        self.assertTrue(result["success"], result)
+        self.assertNotEqual(result.get("type"), "excess_confirmation")
+        self.assertFalse(result.get("excess"))
+        line = next(l for l in self._data(self.s1)["lines"] if l["product_id"] == self.p2.id)
+        self.assertEqual((line["qty_done"], line["qty_demand"]), (4, 4))
 
     def test_validation_only_touches_the_scanned_pickings_of_the_supplier(self):
         for _i in range(5):
