@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Varios pedidos: observaciones, confirmación directa y envío opcional. -->
+    <record id="view_sale_advance_payment_inv_todopintura" model="ir.ui.view">
+        <field name="name">sale.advance.payment.inv.form.todopintura</field>
+        <field name="model">sale.advance.payment.inv</field>
+        <field name="inherit_id" ref="sale.view_sale_advance_payment_inv"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='consolidated_billing']" position="after">
+                <field name="tp_send_invoice" invisible="count == 1"/>
+                <field name="observaciones" invisible="count == 1"
+                       placeholder="Se guardarán en el campo Observaciones de las facturas"/>
+            </xpath>
+            <xpath expr="//button[@name='create_invoices']" position="attributes">
+                <attribute name="invisible">count &gt; 1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='create_invoices']" position="after">
+                <button name="create_invoices" type="object" id="create_invoice_confirm"
+                        string="Crear y confirmar facturas" class="btn-primary"
+                        invisible="count == 1" data-hotkey="q"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_form_todopintura_observaciones" model="ir.ui.view">
+        <field name="name">account.move.form.todopintura.observaciones</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//field[@name='narration'])[1]" position="before">
+                <field name="observaciones" placeholder="Observaciones..." colspan="2"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -61,3 +61,84 @@ class TestSaleWorkflow(TransactionCase):
         )
         order.write({"partner_id": other.id})
         self.assertEqual(order.pricelist_id, self.pricelist)
+
+
+@tagged("post_install", "-at_install")
+class TestMultiOrderInvoicing(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        partner = cls.env["res.partner"].create(
+            {"name": "Cliente facturas", "pos_credit_sale_enabled": True}
+        )
+        product = cls.env["product.product"].create(
+            {"name": "Prod facturable", "list_price": 10, "invoice_policy": "order"}
+        )
+        cls.orders = cls.env["sale.order"]
+        for _i in range(2):
+            order = cls.env["sale.order"].create(
+                {
+                    "partner_id": partner.id,
+                    "order_line": [
+                        (0, 0, {"product_id": product.id, "product_uom_qty": 1})
+                    ],
+                }
+            )
+            order.action_confirm()
+            cls.orders |= order
+
+    def _wizard(self, orders, **values):
+        return (
+            self.env["sale.advance.payment.inv"]
+            .with_context(active_model="sale.order", active_ids=orders.ids)
+            .create(values)
+        )
+
+    def test_several_orders_post_invoices_with_observations(self):
+        wizard = self._wizard(self.orders, observaciones="Entregar por la mañana")
+        wizard.create_invoices()
+        invoices = self.orders.invoice_ids
+        self.assertTrue(invoices)
+        self.assertEqual(set(invoices.mapped("state")), {"posted"})
+        self.assertEqual(set(invoices.mapped("observaciones")), {"Entregar por la mañana"})
+        self.assertIn("Entregar por la mañana", invoices[0]._tp_report_observations())
+
+    def test_single_order_keeps_standard_draft(self):
+        wizard = self._wizard(self.orders[:1], observaciones="No debe aplicarse")
+        wizard.create_invoices()
+        invoice = self.orders[:1].invoice_ids
+        self.assertEqual(invoice.state, "draft")
+        self.assertFalse(invoice.observaciones)
+
+    def test_send_failure_does_not_roll_back_invoicing(self):
+        wizard = self._wizard(self.orders, tp_send_invoice=True)
+        wizard.create_invoices()
+        self.assertEqual(set(self.orders.invoice_ids.mapped("state")), {"posted"})
+
+    def test_pending_deliveries_are_validated_before_invoicing(self):
+        partner = self.orders[:1].partner_id
+        product = self.env["product.product"].create(
+            {
+                "name": "Prod entregable",
+                "list_price": 10,
+                "is_storable": True,
+                "invoice_policy": "delivery",
+            }
+        )
+        orders = self.env["sale.order"]
+        for _i in range(2):
+            order = self.env["sale.order"].create(
+                {
+                    "partner_id": partner.id,
+                    "order_line": [
+                        (0, 0, {"product_id": product.id, "product_uom_qty": 3})
+                    ],
+                }
+            )
+            order.action_confirm()
+            orders |= order
+        self.assertTrue(orders.picking_ids)
+        self._wizard(orders).create_invoices()
+        self.assertEqual(set(orders.picking_ids.mapped("state")), {"done"})
+        self.assertEqual(set(orders.order_line.mapped("qty_delivered")), {3.0})
+        self.assertEqual(set(orders.invoice_ids.mapped("state")), {"posted"})

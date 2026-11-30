@@ -9,10 +9,13 @@
     "license": "LGPL-3",
     "depends": [
         "sale",
+        "sale_stock",
+        "todopintura_administration",
         "todopintura_extend_pos_conventional",
     ],
     "data": [
         "views/sale_order_views.xml",
+        "views/sale_advance_payment_inv_views.xml",
     ],
     "installable": True,
     "application": False,
