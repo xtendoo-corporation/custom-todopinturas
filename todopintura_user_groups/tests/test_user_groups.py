@@ -5,7 +5,7 @@ from lxml import etree
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import TransactionCase, tagged
 from odoo.tools import file_path
 
 from ._expected import EXPECTED_ACCESS, EXPECTED_MENUS, MODELS
@@ -1108,3 +1108,16 @@ class TestTodopinturaUserGroups(TodopinturaTestCase):
         seller_visible = Menu.browse(Menu.with_user(seller)._visible_menu_ids())
         self.assertIn(self.env.ref(f"{MODULE}.menu_vt_root"), seller_visible)
         self.assertNotIn(self.env.ref(f"{MODULE}.menu_pt_root"), seller_visible)
+
+
+@tagged("post_install", "-at_install")
+class TestPdaReport(TransactionCase):
+    def test_pda_validation_prints_albaran_todopintura(self):
+        picking = self.env["stock.picking"].search([], limit=1)
+        if not picking:
+            self.skipTest("No hay albaranes en la BD de pruebas")
+        action = picking.xt_barcode_report_action()
+        self.assertEqual(
+            action["report_name"],
+            "todopintura_administration.report_albaran_todopintura_document",
+        )

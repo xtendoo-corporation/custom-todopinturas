@@ -82,3 +82,13 @@ class StockPicking(models.Model):
                         origin=picking.location_id.display_name,
                     )
                 )
+
+    def _xt_barcode_report_action(self):
+        """Al validar desde la PDA se imprime el «Albarán Todo Pintura»."""
+        report = self.env.ref(
+            "todopintura_administration.action_report_albaran_todopintura",
+            raise_if_not_found=False,
+        )
+        if report:
+            return report.report_action(self)
+        return super()._xt_barcode_report_action()

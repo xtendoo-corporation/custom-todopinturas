@@ -202,6 +202,7 @@ class TestSupplierReceiptsTour(SupplierReceiptsCase, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env["hr.employee"].create({"name": "Operario tour", "pin": "2468"})
         cls.user = (
             cls.env["res.users"]
             .with_context(no_reset_password=True)

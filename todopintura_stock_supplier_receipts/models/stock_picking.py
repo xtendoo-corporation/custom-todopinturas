@@ -216,4 +216,5 @@ class StockPicking(models.Model):
             "domain": [("id", "in", validated.ids)],
             "target": "current",
             "context": {},
+            "xt_validated_ids": validated.ids,
         }

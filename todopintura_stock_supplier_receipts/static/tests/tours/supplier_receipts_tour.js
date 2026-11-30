@@ -6,7 +6,21 @@ registry.category("web_tour.tours").add("todopintura_supplier_receipts_main_menu
     steps: () => [
         {
             content: "Menú principal de Transferencias internas",
-            trigger: ".o_xtendoo_stock_barcode button:contains('Entradas')",
+            trigger: ".o_xtendoo_stock_barcode button.btn-outline-primary:contains('Entradas')",
+            run: "click",
+        },
+        {
+            content: "Primero se pide el PIN del empleado",
+            trigger: ".modal-title:contains('Identifícate con tu PIN')",
+        },
+        {
+            content: "Se introduce el PIN",
+            trigger: ".modal input[type='password']",
+            run: "edit 2468",
+        },
+        {
+            content: "Se acepta",
+            trigger: ".modal-footer button:contains('Aceptar')",
             run: "click",
         },
         {
