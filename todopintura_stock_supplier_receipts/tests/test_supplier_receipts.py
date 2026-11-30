@@ -104,6 +104,8 @@ class TestSupplierReceipts(SupplierReceiptsCase):
         line = next(l for l in data["lines"] if l["product_id"] == self.p1.id)
         self.assertEqual(line["qty_demand"], 7)
         self.assertEqual(len(line["move_ids"]), 2)
+        self.assertEqual(len(line["picking_names"]), 2)
+        self.assertIn(self.pick_s1.name, line["picking_names"])
 
     def test_scanning_a_product_of_the_supplier_counts_it(self):
         result = self._scan(self.s1, "SRP0001")
