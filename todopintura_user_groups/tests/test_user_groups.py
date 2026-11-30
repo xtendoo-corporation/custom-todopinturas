@@ -839,6 +839,19 @@ class TestTodopinturaUserGroups(TodopinturaTestCase):
         self.assertEqual(wiz.discount, 0)
         self.assertEqual(wiz.customer_price, wiz.original_price)
 
+    def test_12b_session_report_reprint(self):
+        user = self._user_with_group("perm_va08")
+        session = self.env["pos.session"].search([], limit=1)
+        if not session:
+            self.skipTest("No hay sesiones de POS en la BD de pruebas")
+        action = session.with_user(user).action_print_session_report()
+        self.assertEqual(action["report_name"], "point_of_sale.report_saledetails")
+        report = self.env.ref("point_of_sale.sale_details_report").with_user(user)
+        html, _fmt = report._render_qweb_html(report.report_name, session.ids)
+        self.assertTrue(html)
+        menu = self.env.ref(f"{MODULE}.menu_vt_reprint_sessions")
+        self.assertIn(menu, menu.with_user(user).search([("id", "=", menu.id)]))
+
     def test_13_stock_consult_wizard(self):
         user = self._user("group_01_gestion_de_pedidos")
         product = self.env["product.product"].create(

@@ -63,6 +63,7 @@
     <menuitem id="menu_vt_prices" name="Consulta de precios" parent="menu_vt_misc" sequence="10" action="action_price_consult" groups="perm_va02p,perm_m02p_almacen_central"/>
     <menuitem id="menu_vt_stock" name="Consulta de existencias" parent="menu_vt_misc" sequence="20" action="action_stock_consult" groups="perm_m02nc"/>
     <menuitem id="menu_vt_reprint" name="Reimpresión de tickets" parent="menu_vt_misc" sequence="30" action="point_of_sale.action_pos_pos_form" groups="perm_va08"/>
+    <menuitem id="menu_vt_reprint_sessions" name="Reimpresión de informes de sesión" parent="menu_vt_misc" sequence="32" action="action_pos_session_report_reprint" groups="perm_va08,perm_va03,perm_v03"/>
     <menuitem id="menu_vt_reprint_invoices" name="Reimpresión de documentos" parent="menu_vt_misc" sequence="35" action="account.action_move_out_invoice_type" groups="perm_v08"/>
     <menuitem id="menu_vt_cumulative_sales" name="Listado de ventas acumulado" parent="menu_vt_lists_group" sequence="10" action="point_of_sale.action_pos_sale_graph" groups="perm_va14"/>
     <menuitem id="menu_vt_credit_sales_query" name="Consulta de ventas a cuenta" parent="menu_vt_misc" sequence="50" action="action_credit_sales" groups="perm_va10"/>

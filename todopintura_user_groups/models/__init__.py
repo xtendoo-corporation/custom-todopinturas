@@ -4,6 +4,7 @@ from . import customer_item_report
 from . import ir_model_access
 from . import ir_ui_menu
 from . import pos_order
+from . import pos_session
 from . import price_consult
 from . import profitability_report
 from . import res_partner
