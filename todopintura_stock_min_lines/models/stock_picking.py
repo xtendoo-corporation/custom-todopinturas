@@ -135,6 +135,12 @@ class StockPicking(models.Model):
             if warehouse and products
             else {}
         )
+        # Existencias reales en el almacén central (como «Existencias destino»).
+        hub = warehouse._tp_min_get_hub() if warehouse else False
+        central = {}
+        if hub:
+            for product in products.sudo().with_context(location=hub.lot_stock_id.id):
+                central[product.id] = product.qty_available
         move_ids = [mid for line in lines for mid in (line.get("move_ids") or [line.get("id")]) if mid]
         manual_ids = set(
             self.env["stock.move"].sudo().browse(move_ids).filtered("tp_manual_line").ids
@@ -149,6 +155,8 @@ class StockPicking(models.Model):
             line["tp_min_qty"] = data["min"] if data else 0.0
             line["tp_to_send"] = data["to_send"] if data else 0.0
             line["tp_below_min"] = bool(data and data["below_min"])
+            line["tp_central_qty"] = max(central.get(line.get("product_id"), 0.0), 0.0)
+            line["tp_has_central"] = bool(hub) and hub != warehouse
         shown = sum(1 for line in lines if line["tp_below_min"] or line["tp_manual"])
         return shown, len(lines) - shown
 

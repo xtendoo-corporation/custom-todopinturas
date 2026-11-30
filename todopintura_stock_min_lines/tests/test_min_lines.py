@@ -192,6 +192,8 @@ class TestMinLines(MinLinesCase):
         self.assertEqual(line["tp_min_qty"], 5)
         self.assertEqual(line["tp_to_send"], 4)
         self.assertTrue(line["tp_below_min"])
+        self.assertTrue(line["tp_has_central"])
+        self.assertEqual(line["tp_central_qty"], 20)  # existencias del almacén central
         banner = data["tp_banner"]
         self.assertEqual(banner["below_min"], 2)
         self.assertEqual(banner["loaded"], 1)
