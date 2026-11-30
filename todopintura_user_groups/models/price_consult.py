@@ -31,6 +31,11 @@ class PriceConsult(models.TransientModel):
         currency_field="currency_id",
         compute="_compute_prices",
     )
+    customer_price_taxed = fields.Monetary(
+        string="Precio para este cliente con IVA",
+        currency_field="currency_id",
+        compute="_compute_prices",
+    )
 
     @api.depends("partner_id", "product_id")
     def _compute_prices(self):
@@ -39,7 +44,8 @@ class PriceConsult(models.TransientModel):
             wizard.ready = bool(partner and product)
             wizard.pricelist_id = False
             wizard.currency_id = self.env.company.currency_id
-            wizard.original_price = wizard.customer_price = wizard.discount = 0.0
+            wizard.original_price = wizard.customer_price = 0.0
+            wizard.customer_price_taxed = wizard.discount = 0.0
             wizard.discount_label = ""
             if not wizard.ready:
                 continue
@@ -57,6 +63,20 @@ class PriceConsult(models.TransientModel):
             wizard.pricelist_id = pricelist
             wizard.original_price = original
             wizard.customer_price = price
+            # Impuestos del producto adaptados a la posición fiscal del cliente.
+            taxes = product_s.taxes_id.filtered(
+                lambda t: t.company_id == self.env.company
+            )
+            fiscal_position = partner_s.property_account_position_id
+            if fiscal_position:
+                taxes = fiscal_position.map_tax(taxes)
+            wizard.customer_price_taxed = taxes.compute_all(
+                price,
+                currency=wizard.currency_id,
+                quantity=1.0,
+                product=product_s,
+                partner=partner_s,
+            )["total_included"]
             if original > 0 and original > price:
                 wizard.discount = (original - price) / original * 100
                 number = f"{wizard.discount:.2f}".rstrip("0").rstrip(".").replace(".", ",")

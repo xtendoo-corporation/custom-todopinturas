@@ -826,6 +826,15 @@ class TestTodopinturaUserGroups(TodopinturaTestCase):
         self.assertEqual(wiz.original_price, 100)
         self.assertAlmostEqual(wiz.discount, 10)
         self.assertAlmostEqual(wiz.customer_price, 90)
+        # Sin impuestos en el producto, el precio con IVA coincide con el neto.
+        self.assertAlmostEqual(wiz.customer_price_taxed, 90)
+        tax = self.env["account.tax"].create(
+            {"name": "IVA 21 test", "amount": 21, "amount_type": "percent",
+             "type_tax_use": "sale", "company_id": self.env.company.id}
+        )
+        product.taxes_id = [Command.set(tax.ids)]
+        wiz = Wizard.create({"partner_id": partner_disc.id, "product_id": product.id})
+        self.assertAlmostEqual(wiz.customer_price_taxed, 90 * 1.21)
         wiz = Wizard.create({"partner_id": partner_plain.id, "product_id": product.id})
         self.assertEqual(wiz.discount, 0)
         self.assertEqual(wiz.customer_price, wiz.original_price)

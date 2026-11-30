@@ -195,11 +195,15 @@
                             <div class="text-muted" style="font-size: 0.875rem; line-height: 1.25rem;">Precio para este cliente</div>
                             <field name="customer_price" readonly="1" class="fw-bold text-success"/>
                         </div>
+                        <div class="text-center">
+                            <div class="text-muted" style="font-size: 0.875rem; line-height: 1.25rem;">Precio con IVA</div>
+                            <field name="customer_price_taxed" readonly="1" class="fw-bold text-primary"/>
+                        </div>
                     </div>
                     <div invisible="discount != 0" class="text-center text-muted small mt-3">
                         Este cliente no tiene descuento para este producto.
                     </div>
-                    <div class="text-center text-muted small mt-3">Precios sin impuestos, cantidad 1.</div>
+                    <div class="text-center text-muted small mt-3">Cantidad 1. El precio con IVA incluye los impuestos del producto.</div>
                 </div>
                 <footer>
                     <button string="Cerrar" special="cancel" class="btn-secondary"/>
