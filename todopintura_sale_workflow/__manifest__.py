@@ -16,6 +16,7 @@
     "data": [
         "views/sale_order_views.xml",
         "views/sale_advance_payment_inv_views.xml",
+        "views/menus.xml",
     ],
     "installable": True,
     "application": False,

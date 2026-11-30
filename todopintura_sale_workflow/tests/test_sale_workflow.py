@@ -142,3 +142,14 @@ class TestMultiOrderInvoicing(TransactionCase):
         self.assertEqual(set(orders.picking_ids.mapped("state")), {"done"})
         self.assertEqual(set(orders.order_line.mapped("qty_delivered")), {3.0})
         self.assertEqual(set(orders.invoice_ids.mapped("state")), {"posted"})
+
+    def test_to_invoice_menu_is_also_under_invoicing(self):
+        parent = self.env.ref("todopintura_sale_workflow.menu_invoicing_to_invoice")
+        self.assertEqual(parent.parent_id, self.env.ref("account.menu_finance"))
+        self.assertEqual(
+            {child.action.id for child in parent.child_id},
+            {
+                self.env.ref("sale.action_orders_to_invoice").id,
+                self.env.ref("sale.action_orders_upselling").id,
+            },
+        )

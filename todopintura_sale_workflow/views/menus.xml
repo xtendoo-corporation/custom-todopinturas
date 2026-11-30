@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «A facturar» de Ventas, también disponible en Facturación. -->
+    <menuitem id="menu_invoicing_to_invoice"
+              name="A facturar"
+              parent="account.menu_finance"
+              groups="sales_team.group_sale_salesman"
+              sequence="3"/>
+    <menuitem id="menu_invoicing_orders_to_invoice"
+              name="Pedidos a facturar"
+              action="sale.action_orders_to_invoice"
+              parent="menu_invoicing_to_invoice"
+              sequence="10"/>
+    <menuitem id="menu_invoicing_orders_upselling"
+              name="Pedidos para ventas adicionales"
+              action="sale.action_orders_upselling"
+              parent="menu_invoicing_to_invoice"
+              sequence="20"/>
+</odoo>
