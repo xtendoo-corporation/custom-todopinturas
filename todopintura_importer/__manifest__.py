@@ -3,7 +3,7 @@
     "version": "19.0.1.0.0",
     "category": "Sales",
     "summary": "Importador de clientes desde archivos Excel de Todopintura",
-    "author": "Xtendoo, Tecnativa",
+    "author": "Xtendoo",
     "website": "https://xtendoo.es",
     "license": "LGPL-3",
     "depends": [
